@@ -1,15 +1,21 @@
 -- Caso tomado:
--- un sistema de pedidos con consultas de lectura para soporte y actualizaciones operativas para el equipo de pedidos
+-- Sistema CaféNube para controlar ventas e inventario entre varias sucursales.
 
 -- Roles o permisos:
--- support_readonly -> solo lectura sobre orders y payments
--- orders_operator -> lectura y actualizacion de estado en orders
+-- administrador -> acceso completo a todas las tablas.
+-- cajero -> registrar ventas y consultar productos disponibles.
+-- encargado_inventario -> consultar y actualizar inventario e insumos.
+-- analista -> solo lectura para consultar ventas, productos e inventario.
 
 -- Riesgo operativo:
--- usar un solo rol compartido con permisos amplios y demasiadas conexiones abiertas por la aplicacion
+-- usar un solo usuario con permisos completos permitiría modificar
+-- inventario, ventas o productos por error o de forma no autorizada.
 
 -- Pooling:
--- si la aplicacion atiende muchas solicitudes por hora, pooling si seria relevante para reducir sobrecarga de conexiones
+-- si varias sucursales registran ventas al mismo tiempo,
+-- el pooling ayuda a reutilizar conexiones y reducir la carga
+-- sobre la base de datos.
 
 -- Primera decision:
--- separar primero los roles y despues definir limites de conexion razonables en la capa de aplicacion
+-- separar los roles de acceso antes de definir optimizaciones
+-- de rendimiento como el connection pooling.
