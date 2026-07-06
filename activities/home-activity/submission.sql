@@ -1,15 +1,25 @@
--- Caso tomado:
--- un sistema de pedidos con consultas de lectura para soporte y actualizaciones operativas para el equipo de pedidos
+-- Caso: Taskhive - plataforma de gestión de tareas colaborativas
 
--- Roles o permisos:
--- support_readonly -> solo lectura sobre orders y payments
--- orders_operator -> lectura y actualizacion de estado en orders
+-- Roles propuestos:
+CREATE ROLE taskhive_viewer;      -- solo lee tareas y comentarios
+CREATE ROLE taskhive_member;      -- ejecuta tareas: cambiar estado, agregar comentarios
+CREATE ROLE taskhive_admin;       -- crea proyectos, asigna miembros, ve reportes
+CREATE ROLE taskhive_app;         -- aplicación: sincroniza, notificaciones, auditoría
 
--- Riesgo operativo:
--- usar un solo rol compartido con permisos amplios y demasiadas conexiones abiertas por la aplicacion
+-- Permisos separados:
+-- taskhive_viewer: SELECT en tasks, projects, comments (solo datos asignados)
+-- taskhive_member: SELECT + UPDATE status en tasks, INSERT en comments
+-- taskhive_admin: FULL permisos en projects, users, assignments, view audit logs
+-- taskhive_app: SELECT all + INSERT en audit_logs, UPDATE notification_status
 
--- Pooling:
--- si la aplicacion atiende muchas solicitudes por hora, pooling si seria relevante para reducir sobrecarga de conexiones
+-- Riesgo operativo detectado:
+-- si todos los miembros abrieran sesion con admin_role, alguien podria eliminar proyectos
+-- si la app abre conexion por cada notificacion pendiente, saturaria el pool
 
--- Primera decision:
--- separar primero los roles y despues definir limites de conexion razonables en la capa de aplicacion
+-- Pooling relevancia:
+-- taskhive puede tener 1000+ usuarios activos/hora en horario pico
+-- sin pooling: 1000+ conexiones simultaneas = crash
+-- con pooling: reutilizar ~50-100 conexiones para todos
+
+-- Decision prioritaria:
+-- separar roles primero (facil, rapido), luego configurar pgbouncer con limites por rol
